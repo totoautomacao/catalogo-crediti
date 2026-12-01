@@ -4,8 +4,8 @@ ini_set('display_errors', '0');
 const PUBLIC_ORIGIN = 'https://catalogo.creditisolucoes.com.br';
 const PROFILE = 'crediti.oficial';
 const COOKIE_NAME = 'crediti_catalogo_admin';
-const VEHICLE_FIELDS = ['id','categoria','placa','marca','modelo','versao','ano_fabricacao','ano_modelo','quilometragem','valor_fipe','valor_vendedor','nosso_valor','criado_em','valor_lojista','descricao','fipe_marca_codigo','fipe_modelo_codigo','fipe_ano_codigo'];
-const PUBLIC_FIELDS = ['id','categoria','marca','modelo','versao','ano_fabricacao','ano_modelo','quilometragem','nosso_valor','criado_em','descricao'];
+const VEHICLE_FIELDS = ['id','categoria','cidade','placa','marca','modelo','versao','ano_fabricacao','ano_modelo','quilometragem','valor_fipe','valor_vendedor','nosso_valor','criado_em','valor_lojista','descricao','fipe_marca_codigo','fipe_modelo_codigo','fipe_ano_codigo'];
+const PUBLIC_FIELDS = ['id','categoria','cidade','marca','modelo','versao','ano_fabricacao','ano_modelo','quilometragem','nosso_valor','criado_em','descricao'];
 function data_dir(): string {
     $dir = getenv('CREDITI_DATA_DIR') ?: dirname(__DIR__, 2).'/.catalogo-data';
     if (!is_dir($dir) && !mkdir($dir,0700,true)) throw new RuntimeException('data directory');
@@ -30,6 +30,17 @@ function db(): SQLite3 {
     }
     $db=new SQLite3($file,SQLITE3_OPEN_READWRITE);$db->enableExceptions(true);$db->busyTimeout(5000);
     $db->exec('PRAGMA foreign_keys=ON');$db->exec('PRAGMA journal_mode=WAL');$db->exec('PRAGMA synchronous=FULL');
+    // Additive, locked migration: existing vehicles retain an unknown city.
+    if (!$db->querySingle("SELECT count(*) FROM pragma_table_info('veiculos') WHERE name='cidade'")) {
+        $lock=fopen($dir.'/migration.lock','c');
+        if (!$lock||!flock($lock,LOCK_EX)) throw new RuntimeException('migration lock');
+        try {
+            if (!$db->querySingle("SELECT count(*) FROM pragma_table_info('veiculos') WHERE name='cidade'")) {
+                backup_before_write();
+                $db->exec('ALTER TABLE veiculos ADD COLUMN cidade TEXT');
+            }
+        } finally {flock($lock,LOCK_UN);fclose($lock);}
+    }
     return $db;
 }
 function sql(string $query,array $params=[]): SQLite3Result {

@@ -108,6 +108,11 @@ try {
                     if(is_string($value)&&strlen($value)>10000)throw new InvalidArgumentException('Texto muito longo.');
                     if(in_array($key,['ano_fabricacao','ano_modelo','quilometragem','nosso_valor','valor_lojista','valor_fipe','valor_vendedor','ordem'],true)&&$value!==null){if(!is_numeric($value)||$value<0||$value>999999999)throw new InvalidArgumentException('Número inválido.');$item[$key]=in_array($key,['ano_fabricacao','ano_modelo','quilometragem','ordem'],true)?(int)$value:(float)$value;}
                 }
+                if(array_key_exists('cidade',$item)){
+                    if($item['cidade']!==null&&!is_string($item['cidade']))throw new InvalidArgumentException('Cidade inválida.');
+                    if(strlen($item['cidade']??'')>480)throw new InvalidArgumentException('Cidade muito longa.');
+                    $item['cidade']=trim($item['cidade']??'')?:null;
+                }
                 if(isset($item['placa'])){$item['placa']=strtoupper(trim($item['placa']));if($item['placa']==='')$item['placa']=null;elseif(!preg_match('/^[A-Z0-9]{7}$/',$item['placa']))throw new InvalidArgumentException('Placa inválida.');}
                 if(!$isVehicle){
                     if(isset($item['url_foto'])){$name=media_name($item['url_foto']);if(!is_file(media_path($name)))throw new InvalidArgumentException('Foto não enviada.');$item['url_foto']='/media/'.$name;}

@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-CREATE TABLE veiculos(id TEXT PRIMARY KEY,categoria TEXT,placa TEXT,marca TEXT,modelo TEXT,versao TEXT,ano_fabricacao INTEGER,ano_modelo INTEGER,quilometragem INTEGER,valor_fipe REAL,valor_vendedor REAL,nosso_valor REAL,criado_em TEXT,valor_lojista REAL,descricao TEXT,fipe_marca_codigo TEXT,fipe_modelo_codigo TEXT,fipe_ano_codigo TEXT,deleted_at TEXT);
+CREATE TABLE veiculos(id TEXT PRIMARY KEY,categoria TEXT,cidade TEXT,placa TEXT,marca TEXT,modelo TEXT,versao TEXT,ano_fabricacao INTEGER,ano_modelo INTEGER,quilometragem INTEGER,valor_fipe REAL,valor_vendedor REAL,nosso_valor REAL,criado_em TEXT,valor_lojista REAL,descricao TEXT,fipe_marca_codigo TEXT,fipe_modelo_codigo TEXT,fipe_ano_codigo TEXT,deleted_at TEXT);
 CREATE UNIQUE INDEX active_plate ON veiculos(placa) WHERE deleted_at IS NULL;
 CREATE TABLE fotos_veiculo(id TEXT PRIMARY KEY,veiculo_id TEXT REFERENCES veiculos(id) ON DELETE CASCADE,url_foto TEXT NOT NULL,criado_em TEXT,ordem INTEGER NOT NULL DEFAULT 1);
 CREATE INDEX fotos_parent ON fotos_veiculo(veiculo_id,ordem);
